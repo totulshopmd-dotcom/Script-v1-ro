@@ -1,0 +1,1541 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title></title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+:root{
+  --ts-red:#c62828;
+  --ts-black:#111111;
+  --ts-text:#1f2937;
+  --ts-muted:#6b7280;
+  --ts-line:#e5e7eb;
+  --ts-bg:#f3f4f6;
+  --ts-card:#ffffff;
+  --ts-wa:#25D366;
+  --ts-ms:#0084FF;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--ts-bg);
+  color:var(--ts-text);
+}
+.ts-wrap{
+  width:100%;
+  max-width:1480px;
+  margin:0 auto;
+  padding:20px;
+}
+.ts-header{
+  background:linear-gradient(135deg,#111,#222);
+  color:#fff;
+  border-radius:26px;
+  padding:22px;
+  margin-bottom:18px;
+  box-shadow:0 12px 30px rgba(0,0,0,.12);
+}
+.ts-header h1{
+  margin:0 0 8px;
+  font-size:32px;
+  line-height:1.15;
+}
+.ts-header p{
+  margin:0;
+  color:#e5e7eb;
+  line-height:1.6;
+  max-width:980px;
+}
+.ts-tabs{
+  display:flex;
+  gap:10px;
+  margin-bottom:18px;
+  flex-wrap:wrap;
+}
+.ts-tab{
+  border:0;
+  background:#ececec;
+  color:#222;
+  padding:13px 18px;
+  border-radius:14px;
+  cursor:pointer;
+  font-weight:700;
+  font-size:15px;
+  transition:.2s ease;
+  appearance:none;
+}
+.ts-tab.ts-active{
+  background:var(--ts-red);
+  color:#fff;
+}
+.ts-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1.4fr) minmax(360px,520px);
+  gap:22px;
+  align-items:start;
+}
+.ts-card{
+  background:#fff;
+  border:1px solid #e7e7e7;
+  border-radius:22px;
+  padding:20px;
+  box-shadow:0 6px 22px rgba(0,0,0,.05);
+}
+.ts-panel{display:none}
+.ts-panel.ts-active{display:block}
+.ts-title{
+  margin:0 0 18px;
+  font-size:29px;
+  line-height:1.15;
+}
+.ts-section-title{
+  margin:18px 0 12px;
+  color:var(--ts-red);
+  font-size:16px;
+  font-weight:700;
+}
+.ts-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+.ts-full{grid-column:1/-1}
+.ts-label{
+  display:block;
+  margin-bottom:6px;
+  font-size:14px;
+  font-weight:700;
+}
+.ts-input,.ts-textarea{
+  width:100%;
+  border:1px solid #d7d7d7;
+  border-radius:12px;
+  padding:12px 14px;
+  font-size:15px;
+  background:#fff;
+  outline:none;
+}
+.ts-input:focus,.ts-textarea:focus{
+  border-color:var(--ts-red);
+  box-shadow:0 0 0 3px rgba(198,40,40,.12);
+}
+.ts-input.ts-error,.ts-textarea.ts-error{
+  border-color:#d32f2f !important;
+  box-shadow:0 0 0 3px rgba(211,47,47,.12) !important;
+  background:#fff6f6;
+}
+.ts-textarea{
+  min-height:110px;
+  resize:vertical;
+}
+.ts-cards{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+}
+.ts-model{
+  border:1px solid #ddd;
+  border-radius:16px;
+  overflow:hidden;
+  cursor:pointer;
+  background:#fff;
+  transition:.2s ease;
+}
+.ts-model:hover{
+  transform:translateY(-2px);
+  box-shadow:0 6px 18px rgba(0,0,0,.08);
+}
+.ts-model.ts-selected{
+  border-color:var(--ts-red);
+  box-shadow:0 0 0 2px rgba(198,40,40,.12);
+}
+.ts-model img{
+  width:100%;
+  height:180px;
+  object-fit:contain;
+  display:block;
+  background:linear-gradient(180deg,#fafafa 0%,#f1f1f1 100%);
+  padding:10px;
+}
+.ts-model div{
+  padding:10px;
+  font-size:14px;
+  font-weight:700;
+  text-align:center;
+  min-height:58px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.ts-colors{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  padding-bottom:28px;
+}
+.ts-color{
+  width:46px;
+  height:46px;
+  border-radius:999px;
+  border:2px solid #ddd;
+  cursor:pointer;
+  position:relative;
+  transition:.2s ease;
+}
+.ts-color.ts-selected{
+  border-color:#111;
+  transform:scale(1.08);
+}
+.ts-color span{
+  position:absolute;
+  left:50%;
+  bottom:-25px;
+  transform:translateX(-50%);
+  white-space:nowrap;
+  font-size:11px;
+  display:none;
+  background:#fff;
+  border:1px solid #ddd;
+  border-radius:999px;
+  padding:2px 6px;
+}
+.ts-color.ts-selected span{display:block}
+.ts-pills{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.ts-pill{
+  min-width:92px;
+  min-height:92px;
+  padding:10px 12px;
+  border-radius:999px;
+  border:2px solid #d8d8d8;
+  background:#fff;
+  color:#222;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  font-size:15px;
+  font-weight:700;
+  line-height:1.2;
+  transition:.2s ease;
+}
+.ts-pill:hover{
+  transform:translateY(-1px);
+  box-shadow:0 6px 16px rgba(0,0,0,.08);
+}
+.ts-pill.ts-selected{
+  background:#111;
+  color:#fff;
+  border-color:#111;
+  transform:scale(1.04);
+  box-shadow:0 0 0 3px rgba(17,17,17,.08);
+}
+.ts-summary{
+  position:sticky;
+  top:20px;
+}
+.ts-preview{
+  position:relative;
+  border-radius:18px;
+  overflow:hidden;
+  background:linear-gradient(180deg,#fafafa 0%,#f0f0f0 100%);
+  border:1px solid #ececec;
+  margin-bottom:14px;
+}
+.ts-preview img{
+  width:100%;
+  height:420px;
+  object-fit:contain;
+  display:block;
+  padding:18px;
+}
+.ts-badge{
+  position:absolute;
+  left:12px;
+  bottom:12px;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  background:rgba(255,255,255,.96);
+  border-radius:999px;
+  padding:8px 12px;
+  font-size:13px;
+  font-weight:700;
+  border:1px solid rgba(0,0,0,.06);
+}
+.ts-dot{
+  width:14px;
+  height:14px;
+  border-radius:999px;
+  display:inline-block;
+  border:1px solid rgba(0,0,0,.2);
+}
+.ts-meta{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-bottom:16px;
+}
+.ts-meta div{
+  background:#fafafa;
+  border:1px solid #eee;
+  border-radius:12px;
+  padding:12px;
+  font-size:13px;
+}
+.ts-meta strong{
+  display:block;
+  margin-bottom:6px;
+  font-size:15px;
+}
+.ts-price{
+  background:#111;
+  color:#fff;
+  border-radius:14px;
+  padding:14px 16px;
+  margin-bottom:14px;
+}
+.ts-price strong{font-size:28px}
+.ts-row{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:center;
+  border-bottom:1px solid #eee;
+  padding:12px 0;
+}
+.ts-row small{
+  display:block;
+  color:#777;
+  margin-bottom:3px;
+}
+.ts-box{
+  margin-top:14px;
+  background:#fafafa;
+  border:1px solid #ececec;
+  border-radius:14px;
+  padding:14px;
+}
+.ts-box-title{
+  margin:0 0 8px;
+  font-size:15px;
+  font-weight:700;
+}
+.ts-box-text{
+  margin:0;
+  font-size:14px;
+  line-height:1.5;
+  color:#444;
+}
+.ts-example{
+  margin-top:12px;
+  background:#fff8e1;
+  border:1px solid #f0df9a;
+  border-radius:12px;
+  padding:12px 14px;
+  font-size:14px;
+  line-height:1.5;
+  color:#6d4c41;
+}
+.ts-actions{
+  display:grid;
+  gap:10px;
+  margin-top:18px;
+}
+.ts-btn{
+  width:100%;
+  border:0;
+  border-radius:12px;
+  padding:15px 18px;
+  font-size:15px;
+  font-weight:700;
+  cursor:pointer;
+  transition:.2s ease;
+}
+.ts-btn:hover{opacity:.95}
+.ts-btn-wa{background:var(--ts-wa);color:#fff}
+.ts-btn-ms{background:var(--ts-ms);color:#fff}
+.ts-btn-light{background:#fff;color:#111;border:1px solid #ddd}
+.ts-note{
+  margin-top:14px;
+  padding:12px 14px;
+  border-radius:12px;
+  background:#fff8e1;
+  color:#6d4c41;
+  font-size:14px;
+  line-height:1.5;
+}
+.ts-copy{margin-top:14px}
+.ts-recalc{
+  position:fixed;
+  top:16px;
+  right:16px;
+  background:rgba(27,143,58,.88);
+  color:#fff;
+  padding:12px 16px;
+  border-radius:12px;
+  font-weight:700;
+  z-index:9999;
+  opacity:0;
+  transform:translateY(-10px);
+  pointer-events:none;
+  transition:.25s ease;
+  box-shadow:0 8px 24px rgba(0,0,0,.12);
+}
+.ts-recalc.ts-show{
+  opacity:1;
+  transform:translateY(0);
+}
+@media (max-width:1080px){
+  .ts-layout{grid-template-columns:1fr}
+  .ts-summary{position:static}
+}
+@media (max-width:720px){
+  .ts-grid,.ts-cards,.ts-meta{grid-template-columns:1fr}
+  .ts-title{font-size:24px}
+  .ts-model img{height:160px}
+  .ts-preview img{height:320px;padding:12px}
+  .ts-pill{min-width:84px;min-height:84px;font-size:14px}
+}
+</style>
+
+<div class="ts-recalc" id="tsRecalcNotice">Recalculat</div>
+
+<div class="ts-wrap">
+  <div class="ts-header">
+    <h1>Gard sau acoperiș? Află prețul | TotulShop.md</h1>
+    <p>Introdu dimensiunile casei sau lungimea gardului pentru a obține instant o ofertă de preț precisă și personalizată.</p>
+  </div>
+
+  <div class="ts-tabs">
+    <button class="ts-tab ts-active" id="tsTabFence" type="button">Gard</button>
+    <button class="ts-tab" id="tsTabRoof" type="button">Acoperiș</button>
+  </div>
+
+  <div class="ts-layout">
+    <div class="ts-card">
+      <div class="ts-panel ts-active" id="tsFencePanel">
+        <h2 class="ts-title">Configurator gard</h2>
+
+        <div class="ts-section-title">1. Date client</div>
+        <div class="ts-grid">
+          <div>
+            <label class="ts-label" for="fClientName">Nume client</label>
+            <input class="ts-input calc-field" id="fClientName" type="text">
+          </div>
+          <div>
+            <label class="ts-label" for="fClientPhone">Telefon client</label>
+            <input class="ts-input calc-field" id="fClientPhone" type="tel">
+          </div>
+          <div class="ts-full">
+            <label class="ts-label" for="fClientCity">Localitate</label>
+            <input class="ts-input calc-field" id="fClientCity" type="text">
+          </div>
+        </div>
+
+        <div class="ts-section-title">2. Model gard</div>
+        <input id="fModel" type="hidden" value="sipca">
+        <div class="ts-cards" id="fModelCards"></div>
+
+        <div class="ts-section-title">3. Culoare gard</div>
+        <input id="fColor" type="hidden" value="7016">
+        <div class="ts-colors" id="fColors"></div>
+
+        <div class="ts-section-title">4. Dimensiuni</div>
+        <div class="ts-grid">
+          <div>
+            <label class="ts-label" for="fLength">Lungime gard (m)</label>
+            <input class="ts-input calc-field" id="fLength" type="number" min="1" step="0.1" value="24">
+          </div>
+          <div>
+            <label class="ts-label" for="fHeight">Înălțime gard (m)</label>
+            <input class="ts-input calc-field" id="fHeight" type="number" min="0.5" step="0.1" value="1.8">
+          </div>
+          <div>
+            <label class="ts-label" for="fPanelWidth">Lățime panou (m)</label>
+            <input class="ts-input calc-field" id="fPanelWidth" type="number" min="0.5" step="0.1" value="2.5">
+          </div>
+          <div>
+            <label class="ts-label" for="fPostSpacing">Distanță stâlpi (m)</label>
+            <input class="ts-input calc-field" id="fPostSpacing" type="number" min="0.5" step="0.1" value="2.5">
+          </div>
+        </div>
+
+        <div class="ts-section-title">5. Opțiuni</div>
+        <div class="ts-pills" id="fOptionPills">
+          <button class="ts-pill" data-key="turnkey" type="button">Gard la<br>cheie</button>
+          <button class="ts-pill ts-selected" data-key="delivery" type="button">Livrare</button>
+          <button class="ts-pill" data-key="oldremoval" type="button">Demontare<br>gard vechi</button>
+          <button class="ts-pill ts-selected" data-key="foundation" type="button">Doresc<br>fundație</button>
+        </div>
+
+        <div id="fFoundationWrap" style="margin-top:14px;">
+          <div class="ts-grid">
+            <div>
+              <label class="ts-label" for="fFoundationLength">Lungime fundație (m)</label>
+              <input class="ts-input calc-field" id="fFoundationLength" type="number" min="0" step="0.1" value="24">
+            </div>
+            <div>
+              <label class="ts-label" for="fFoundationWidth">Lățime fundație (m)</label>
+              <input class="ts-input calc-field" id="fFoundationWidth" type="number" min="0" step="0.01" value="0.30">
+            </div>
+            <div>
+              <label class="ts-label" for="fFoundationHeight">Înălțime fundație (m)</label>
+              <input class="ts-input calc-field" id="fFoundationHeight" type="number" min="0" step="0.01" value="0.50">
+            </div>
+            <div>
+              <label class="ts-label" for="fFoundationPrice">Preț fundație / m³ (lei)</label>
+              <input class="ts-input calc-field" id="fFoundationPrice" type="number" min="0" step="1" value="2900">
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px">
+          <label class="ts-label" for="fComment">Comentariu client</label>
+          <textarea class="ts-textarea calc-field" id="fComment"></textarea>
+        </div>
+      </div>
+
+      <div class="ts-panel" id="tsRoofPanel">
+        <h2 class="ts-title">Configurator acoperiș</h2>
+
+        <div class="ts-section-title">1. Date client</div>
+        <div class="ts-grid">
+          <div>
+            <label class="ts-label" for="rClientName">Nume client</label>
+            <input class="ts-input calc-field" id="rClientName" type="text">
+          </div>
+          <div>
+            <label class="ts-label" for="rClientPhone">Telefon client</label>
+            <input class="ts-input calc-field" id="rClientPhone" type="tel">
+          </div>
+          <div class="ts-full">
+            <label class="ts-label" for="rClientCity">Localitate</label>
+            <input class="ts-input calc-field" id="rClientCity" type="text">
+          </div>
+        </div>
+
+        <div class="ts-section-title">2. Model țiglă metalică</div>
+        <input id="rModel" type="hidden" value="dakia">
+        <div class="ts-cards" id="rModelCards"></div>
+
+        <div class="ts-section-title">3. Culoare acoperiș</div>
+        <input id="rColor" type="hidden" value="7016">
+        <div class="ts-colors" id="rColors"></div>
+
+        <div class="ts-section-title">4. Formă și dimensiuni</div>
+        <div class="ts-pills" id="rTypePills" style="margin-bottom:14px;">
+          <button class="ts-pill ts-selected" data-type="2ape" type="button">2<br>ape</button>
+          <button class="ts-pill" data-type="4ape" type="button">4<br>ape</button>
+        </div>
+
+        <div class="ts-grid">
+          <div>
+            <label class="ts-label" for="rLength">Lungime casă (m)</label>
+            <input class="ts-input calc-field" id="rLength" type="number" min="1" step="0.1" value="12">
+          </div>
+          <div>
+            <label class="ts-label" for="rWidth">Lățime casă (m)</label>
+            <input class="ts-input calc-field" id="rWidth" type="number" min="1" step="0.1" value="10">
+          </div>
+          <div>
+            <label class="ts-label" for="rSlope">Pantă acoperiș (%)</label>
+            <input class="ts-input calc-field" id="rSlope" type="number" min="1" step="1" value="35">
+          </div>
+          <div>
+            <label class="ts-label" for="rEave">Streașină / ieșire (cm)</label>
+            <input class="ts-input calc-field" id="rEave" type="number" min="0" step="1" value="60">
+          </div>
+        </div>
+
+        <div class="ts-section-title">5. Opțiuni acoperiș</div>
+        <div class="ts-pills" id="rOptionPills">
+          <button class="ts-pill" data-key="turnkey" type="button">Acoperiș<br>la cheie</button>
+          <button class="ts-pill ts-selected" data-key="accessories" type="button">Accesorii<br>incluse</button>
+        </div>
+
+        <div style="margin-top:14px">
+          <label class="ts-label" for="rComment">Descriere client</label>
+          <textarea class="ts-textarea calc-field" id="rComment"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="ts-card ts-summary">
+      <div class="ts-preview">
+        <img id="sImage" src="https://krovli.lider.md/sites/default/files/2025-10/Dakia_7024_0.png" alt="Produs selectat" loading="lazy">
+        <div class="ts-badge">
+          <span class="ts-dot" id="sDot" style="background:#383E42;"></span>
+          <span id="sColorName">Antracit 7016</span>
+        </div>
+      </div>
+
+      <div class="ts-meta">
+        <div><strong id="sModel">Model</strong>Model selectat</div>
+        <div><strong id="sSize">0 × 0 m</strong>Dimensiune calculată</div>
+      </div>
+
+      <div class="ts-price">
+        <div>Total estimativ</div>
+        <p><strong id="sPrice">0 lei</strong></p>
+      </div>
+
+      <div class="ts-row">
+        <div><small>Suprafață</small>calcul estimativ</div>
+        <p><strong id="sArea">0 m²</strong></p>
+      </div>
+
+      <div class="ts-row">
+        <div><small>Opțiune selectată</small>pachet final</div>
+        <p><strong id="sPackage">-</strong></p>
+      </div>
+
+      <div class="ts-box">
+        <div class="ts-box-title" id="sSpecTitle">Detalii produs</div>
+        <p class="ts-box-text" id="sSpecText">Alege produsul pentru a vedea descrierea.</p>
+      </div>
+
+      <div class="ts-example" id="sExample" style="display:none;"></div>
+
+      <div class="ts-actions">
+        <button class="ts-btn ts-btn-wa" id="btnWa" type="button">📲 Cere Oferta WhatsApp</button>
+        <button class="ts-btn ts-btn-ms" id="btnMs" type="button">💬 Cere Oferta Messenger</button>
+      </div>
+
+      <div class="ts-actions">
+        <button class="ts-btn ts-btn-light" id="btnImg" type="button">🖼 Salvează imagine</button>
+        <button class="ts-btn ts-btn-light" id="btnPdf" type="button">📄 Export PDF</button>
+        <button class="ts-btn ts-btn-light" id="btnPrint" type="button">🖨 Printează</button>
+      </div>
+
+      <div class="ts-copy">
+        <div class="ts-note" style="margin-top:0">Messenger nu completează mereu automat textul. Mesajul de mai jos se copiază pentru lipire manuală.</div>
+        <textarea class="ts-textarea" id="copyMessage" readonly></textarea>
+      </div>
+
+      <div class="ts-note" id="sDescription">Alege produsul și modifică valorile. Recalcularea este automată.</div>
+    </div>
+  </div>
+</div>
+
+<div id="exportWrap" style="position:fixed;left:-99999px;top:0;width:794px;background:#fff;z-index:-1;">
+  <div id="exportSheet" style="width:794px;min-height:1123px;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;padding:28px;box-sizing:border-box;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:18px;border-bottom:2px solid #f1f1f1;padding-bottom:18px;margin-bottom:18px;">
+      <div><img src="https://totulshop.md/content/images/2/240x87l90nn0/76241501513667.webp" alt="TotulShop" id="exLogo" style="max-width:260px;height:auto;display:block;"></div>
+      <div style="min-width:240px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:16px;padding:14px;">
+        <div style="font-size:12px;text-transform:uppercase;color:#6b7280;font-weight:700;margin-bottom:6px;">Ofertă de preț</div>
+        <div><strong>Nr ofertă:</strong> <span id="exOfferNo">-</span></div>
+        <div><strong>Data:</strong> <span id="exDate">-</span></div>
+        <div><strong>Tip:</strong> <span id="exType">-</span></div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;">
+      <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:16px;padding:14px;">
+        <div style="font-size:12px;text-transform:uppercase;color:#6b7280;font-weight:700;margin-bottom:6px;">Client</div>
+        <div><strong>Nume:</strong> <span id="exClientName">-</span></div>
+        <div><strong>Telefon:</strong> <span id="exClientPhone">-</span></div>
+        <div><strong>Localitate:</strong> <span id="exClientCity">-</span></div>
+      </div>
+      <div style="background:#ff0000;color:#fff;border-radius:16px;padding:14px;">
+        <div style="font-size:12px;text-transform:uppercase;opacity:.9;font-weight:700;margin-bottom:6px;">Total estimativ</div>
+        <div id="exTotal" style="font-size:34px;font-weight:900;line-height:1;">0 lei</div>
+        <div style="margin-top:8px;font-size:13px;opacity:.95;">Ofertă generată automat din configurator</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:320px 1fr;gap:18px;margin-bottom:18px;">
+      <div>
+        <div style="border:1px solid #e5e7eb;border-radius:18px;overflow:hidden;background:#fff;">
+          <img id="exImage" src="" alt="Produs" style="width:100%;height:260px;object-fit:contain;display:block;background:#f3f4f6;">
+        </div>
+        <div style="margin-top:10px;display:flex;align-items:center;gap:8px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:14px;padding:10px 12px;">
+          <span class="ts-dot" id="exDot" style="background:#383E42;"></span>
+          <strong id="exColor">Culoare</strong>
+        </div>
+      </div>
+
+      <div>
+        <div style="border:1px solid #e5e7eb;border-radius:18px;overflow:hidden;">
+          <table style="width:100%;border-collapse:collapse;">
+            <thead>
+              <tr>
+                <th style="background:#111;color:#fff;text-align:left;padding:12px;font-size:13px;">Parametru</th>
+                <th style="background:#111;color:#fff;text-align:left;padding:12px;font-size:13px;">Valoare</th>
+              </tr>
+            </thead>
+            <tbody id="exDetails"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:18px;border:1px solid #e5e7eb;border-radius:18px;overflow:hidden;">
+      <table style="width:100%;border-collapse:collapse;">
+        <thead>
+          <tr>
+            <th style="background:#111;color:#fff;text-align:left;padding:12px;font-size:13px;">Descriere</th>
+            <th style="background:#111;color:#fff;text-align:left;padding:12px;font-size:13px;">Valoare</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:12px;border-top:1px solid #eef2f7;">Model selectat</td>
+            <td id="exModel" style="padding:12px;border-top:1px solid #eef2f7;font-weight:700;">-</td>
+          </tr>
+          <tr>
+            <td style="padding:12px;border-top:1px solid #eef2f7;">Suprafață calculată</td>
+            <td id="exArea" style="padding:12px;border-top:1px solid #eef2f7;font-weight:700;">0 m²</td>
+          </tr>
+          <tr>
+            <td style="padding:12px;border-top:1px solid #eef2f7;">Opțiune / pachet</td>
+            <td id="exPackage" style="padding:12px;border-top:1px solid #eef2f7;font-weight:700;">-</td>
+          </tr>
+          <tr>
+            <td style="padding:12px;border-top:1px solid #eef2f7;">Descriere</td>
+            <td id="exDesc" style="padding:12px;border-top:1px solid #eef2f7;">-</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:auto;background:#111;color:#fff;border-radius:18px;padding:16px;">
+      <div style="font-size:18px;font-weight:800;margin-bottom:8px;">TotulShop.md</div>
+      <div>Telefon: +373 79 980 247</div>
+      <div>Email: TotulShop.md@gmail.com</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var WHATSAPP_NUMBER = "37379980247";
+  var MESSENGER_LINK = "https://m.me/61580108250285";
+
+  var ROOF_TILE_PRICE = 135;
+  var ROOF_ACCESSORIES_FACTOR = 0.35;
+  var ROOF_TURNKEY_PRICE = 1350;
+
+  var fenceModels = [
+    { id:"sipca", name:"Gard șipcă metalică", price:420, img:"https://krovli.lider.md/sites/default/files/2025-10/%D1%88%D1%82%D0%B0%D0%BA%D0%B5%D1%82%D0%BD%D0%B8%D0%BA.png", desc:"Calcul estimativ pentru gard șipcă metalică." },
+    { id:"jaluzea", name:"Gard jaluzea", price:560, img:"https://krovli.lider.md/sites/default/files/2025-09/%D0%B6%D0%B0%D0%BB%D1%8E%D0%B7%D0%B8_.png", desc:"Calcul estimativ pentru gard jaluzea." },
+    { id:"profil", name:"Siding-lamele", price:470, img:"https://krovli.lider.md/sites/default/files/2025-10/siding.png", desc:"Calcul estimativ pentru siding-lamele." }
+  ];
+
+  var roofModels = [
+    { id:"dakia", name:"Țiglă metalică Dakia", img:"https://krovli.lider.md/sites/default/files/2025-10/Dakia_7024_0.png", shortDescription:"Formă modernă cu efect 3D și aspect elegant. Profil simetric și montaj ușor.", colors:{
+      "3005":{name:"Roșu vin 3005",img:"https://krovli.lider.md/sites/default/files/2025-10/Dakia_3005.png"},
+      "3011":{name:"Roșu 3011",img:"https://krovli.lider.md/sites/default/files/2025-10/Dakia_3011.png"},
+      "3009":{name:"Roșu oxid 3009",img:"https://krovli.lider.md/sites/default/files/2025-10/Dakia_3009.png"},
+      "5005":{name:"Albastru 5005",img:"https://krovli.lider.md/sites/default/files/2025-10/Dakia_5005.png"},
+      "6005":{name:"Verde 6005",img:"https://krovli.lider.md/sites/default/files/2025-10/Dakia_6005.png"},
+      "7016":{name:"Antracit 7016",img:"https://krovli.lider.md/sites/default/files/2025-10/Dakia_7016.png"},
+      "7024":{name:"Gri grafit 7024",img:"https://krovli.lider.md/sites/default/files/2025-10/Dakia_7024_0.png"},
+      "8015":{name:"Maro 8015",img:"https://krovli.lider.md/sites/default/files/2025-10/Dakia_8015.png"},
+      "8017":{name:"Maro ciocolată 8017",img:"https://krovli.lider.md/sites/default/files/2025-10/Dakia_8017.png"},
+      "8019":{name:"Maro închis 8019",img:"https://krovli.lider.md/sites/default/files/2025-10/Dakia_8019.png"},
+      "9005":{name:"Negru 9005",img:"https://krovli.lider.md/sites/default/files/2025-10/Dakia_9005.png"}
+    }},
+    { id:"melano", name:"Țiglă metalică Melano", img:"https://krovli.lider.md/sites/default/files/2025-09/Melano_7024.png", shortDescription:"Design rafinat cu tăietură 3D și îmbinări discrete, pentru un acoperiș elegant.", colors:{
+      "3011":{name:"Roșu 3011",img:"https://krovli.lider.md/sites/default/files/2025-09/Melano_3011.png"},
+      "3005":{name:"Roșu vin 3005",img:"https://krovli.lider.md/sites/default/files/2025-09/Melano_3005.png"},
+      "3009":{name:"Roșu oxid 3009",img:"https://krovli.lider.md/sites/default/files/2025-09/Melano_3009.png"},
+      "5005":{name:"Albastru 5005",img:"https://krovli.lider.md/sites/default/files/2025-09/Melano_5005.png"},
+      "6005":{name:"Verde 6005",img:"https://krovli.lider.md/sites/default/files/2025-09/Melano_6005.png"},
+      "7016":{name:"Antracit 7016",img:"https://krovli.lider.md/sites/default/files/2025-09/Melano_7016.png"},
+      "7024":{name:"Gri grafit 7024",img:"https://krovli.lider.md/sites/default/files/2025-09/Melano_7024.png"},
+      "8017":{name:"Maro ciocolată 8017",img:"https://krovli.lider.md/sites/default/files/2025-09/Melano_8017.png"},
+      "8019":{name:"Maro închis 8019",img:"https://krovli.lider.md/sites/default/files/2025-09/Melano_8019.png"},
+      "9005":{name:"Negru 9005",img:"https://krovli.lider.md/sites/default/files/2025-09/Melano_9005.png"},
+      "8015":{name:"Maro 8015",img:"https://krovli.lider.md/sites/default/files/2025-09/Melano_8015.png"}
+    }},
+    { id:"lider", name:"Țiglă metalică Lider", img:"https://krovli.lider.md/sites/default/files/2025-10/Lider_7024_0.png", shortDescription:"Profil clasic pentru acoperișuri sigure, cu aspect echilibrat și montaj simplu.", colors:{
+      "3005":{name:"Roșu vin 3005",img:"https://krovli.lider.md/sites/default/files/2025-10/Lider_3005.png"},
+      "3011":{name:"Roșu 3011",img:"https://krovli.lider.md/sites/default/files/2025-10/Lider_3011.png"},
+      "3009":{name:"Roșu oxid 3009",img:"https://krovli.lider.md/sites/default/files/2025-10/Lider_3009.png"},
+      "5005":{name:"Albastru 5005",img:"https://krovli.lider.md/sites/default/files/2025-10/Lider_5005.png"},
+      "6005":{name:"Verde 6005",img:"https://krovli.lider.md/sites/default/files/2025-10/Lider_6005.png"},
+      "7016":{name:"Antracit 7016",img:"https://krovli.lider.md/sites/default/files/2025-10/Lider_7016.png"},
+      "7024":{name:"Gri grafit 7024",img:"https://krovli.lider.md/sites/default/files/2025-10/Lider_7024_0.png"},
+      "8015":{name:"Maro 8015",img:"https://krovli.lider.md/sites/default/files/2025-10/Lider_8015.png"},
+      "8017":{name:"Maro ciocolată 8017",img:"https://krovli.lider.md/sites/default/files/2025-10/Lider_8017.png"},
+      "8019":{name:"Maro închis 8019",img:"https://krovli.lider.md/sites/default/files/2025-10/Lider_8019.png"},
+      "9005":{name:"Negru 9005",img:"https://krovli.lider.md/sites/default/files/2025-10/Lider_9005.png"}
+    }},
+    { id:"florentia", name:"Țiglă metalică Florenția", img:"https://krovli.lider.md/sites/default/files/2025-10/Florentia_7024_0.png", shortDescription:"Profil modern, inspirat de țigla ceramică, pentru un acoperiș elegant și expresiv.", colors:{
+      "3011":{name:"Roșu 3011",img:"https://krovli.lider.md/sites/default/files/2025-10/Florentia_3011.png"},
+      "3005":{name:"Roșu vin 3005",img:"https://krovli.lider.md/sites/default/files/2025-10/Florentia_3005.png"},
+      "3009":{name:"Roșu oxid 3009",img:"https://krovli.lider.md/sites/default/files/2025-10/Florentia_3009.png"},
+      "5005":{name:"Albastru 5005",img:"https://krovli.lider.md/sites/default/files/2025-10/Florentia_5005.png"},
+      "6005":{name:"Verde 6005",img:"https://krovli.lider.md/sites/default/files/2025-10/Florentia_6005.png"},
+      "7016":{name:"Antracit 7016",img:"https://krovli.lider.md/sites/default/files/2025-10/Florentia_7016.png"},
+      "7024":{name:"Gri grafit 7024",img:"https://krovli.lider.md/sites/default/files/2025-10/Florentia_7024_0.png"},
+      "8015":{name:"Maro 8015",img:"https://krovli.lider.md/sites/default/files/2025-10/Florentia_8015.png"},
+      "8017":{name:"Maro ciocolată 8017",img:"https://krovli.lider.md/sites/default/files/2025-10/Florentia_8017.png"},
+      "8019":{name:"Maro închis 8019",img:"https://krovli.lider.md/sites/default/files/2025-10/Florentia_8019.png"},
+      "9005":{name:"Negru 9005",img:"https://krovli.lider.md/sites/default/files/2025-10/Florentia_9005.png"}
+    }},
+    { id:"karelia", name:"Țiglă metalică Karelia", img:"https://krovli.lider.md/sites/default/files/2025-10/Karelia_7024_0.png", shortDescription:"Profil 3D cu aspect premium și linii expresive, potrivit pentru acoperișuri moderne.", colors:{
+      "3005":{name:"Roșu vin 3005",img:"https://krovli.lider.md/sites/default/files/2025-10/Karelia_3005.png"},
+      "6005":{name:"Verde 6005",img:"https://krovli.lider.md/sites/default/files/2025-10/Karelia_6005.png"},
+      "7024":{name:"Gri grafit 7024",img:"https://krovli.lider.md/sites/default/files/2025-10/Karelia_7024_0.png"},
+      "8015":{name:"Maro 8015",img:"https://krovli.lider.md/sites/default/files/2025-10/Karelia_8015.png"},
+      "8019":{name:"Maro închis 8019",img:"https://krovli.lider.md/sites/default/files/2025-10/Karelia_8019.png"},
+      "9005":{name:"Negru 9005",img:"https://krovli.lider.md/sites/default/files/2025-10/Karelia_9005.png"}
+    }}
+  ];
+
+  var fenceColors = [
+    { id:"7016", name:"Antracit 7016", hex:"#383E42" },
+    { id:"8017", name:"Maro 8017", hex:"#4E2F2A" },
+    { id:"3005", name:"Vișiniu 3005", hex:"#5E2129" },
+    { id:"9005", name:"Negru 9005", hex:"#111111" },
+    { id:"6005", name:"Verde 6005", hex:"#114232" }
+  ];
+
+  var roofColors = [
+    { id:"3005", name:"Roșu vin 3005", hex:"#7b1f29" },
+    { id:"3011", name:"Roșu 3011", hex:"#8a3b2f" },
+    { id:"3009", name:"Roșu oxid 3009", hex:"#6b2c2f" },
+    { id:"5005", name:"Albastru 5005", hex:"#1f4e79" },
+    { id:"6005", name:"Verde 6005", hex:"#114232" },
+    { id:"7016", name:"Antracit 7016", hex:"#383E42" },
+    { id:"7024", name:"Gri grafit 7024", hex:"#4b4f54" },
+    { id:"8015", name:"Maro 8015", hex:"#5a382d" },
+    { id:"8017", name:"Maro ciocolată 8017", hex:"#45322e" },
+    { id:"8019", name:"Maro închis 8019", hex:"#3b2f2f" },
+    { id:"9005", name:"Negru 9005", hex:"#111111" }
+  ];
+
+  var state = {
+    tab:"fence",
+    fence:{ turnkey:false, delivery:true, oldremoval:false, foundation:true },
+    roof:{ type:"2ape", turnkey:false, accessories:true }
+  };
+
+  var lastMessage = "";
+  var recalcTimer = null;
+
+  function $(id){ return document.getElementById(id); }
+
+  function num(v){
+    var n = parseFloat(String(v).replace(",", "."));
+    return isNaN(n) ? 0 : n;
+  }
+
+  function ceilInt(n){
+    return Math.max(0, Math.ceil(n));
+  }
+
+  function money(n){
+    return Math.round(n).toLocaleString("ro-RO") + " lei";
+  }
+
+  function showRecalc(){
+    var el = $("tsRecalcNotice");
+    el.classList.add("ts-show");
+    clearTimeout(recalcTimer);
+    recalcTimer = setTimeout(function(){ el.classList.remove("ts-show"); }, 1200);
+  }
+
+  function clearErrors(){
+    var ids = ["fClientName","fClientPhone","fClientCity","rClientName","rClientPhone","rClientCity"];
+    for (var i=0;i<ids.length;i++) $(ids[i]).classList.remove("ts-error");
+  }
+
+  function validateClientFields(tab){
+    clearErrors();
+    var ids = tab === "roof"
+      ? ["rClientName","rClientPhone","rClientCity"]
+      : ["fClientName","fClientPhone","fClientCity"];
+    var ok = true;
+    for (var i=0;i<ids.length;i++){
+      if (!$(ids[i]).value.trim()){
+        $(ids[i]).classList.add("ts-error");
+        ok = false;
+      }
+    }
+    if (!ok) alert("Completați toate câmpurile obligatorii din Date client.");
+    return ok;
+  }
+
+  function getFenceModel(){
+    var id = $("fModel").value;
+    for (var i=0;i<fenceModels.length;i++) if (fenceModels[i].id === id) return fenceModels[i];
+    return fenceModels[0];
+  }
+
+  function getFenceColor(){
+    var id = $("fColor").value;
+    for (var i=0;i<fenceColors.length;i++) if (fenceColors[i].id === id) return fenceColors[i];
+    return fenceColors[0];
+  }
+
+  function getRoofModel(){
+    var id = $("rModel").value;
+    for (var i=0;i<roofModels.length;i++) if (roofModels[i].id === id) return roofModels[i];
+    return roofModels[0];
+  }
+
+  function getRoofColor(){
+    var id = $("rColor").value;
+    for (var i=0;i<roofColors.length;i++) if (roofColors[i].id === id) return roofColors[i];
+    return roofColors[0];
+  }
+
+  function roofImageFor(model, colorId){
+    if (model.colors && model.colors[colorId] && model.colors[colorId].img) return model.colors[colorId].img;
+    return model.img;
+  }
+
+  function renderFenceModelCards(){
+    var box = $("fModelCards");
+    box.innerHTML = "";
+    for (var i=0;i<fenceModels.length;i++){
+      (function(item){
+        var el = document.createElement("div");
+        el.className = "ts-model" + ($("fModel").value === item.id ? " ts-selected" : "");
+        el.innerHTML = '<img src="' + item.img + '" alt="' + item.name + '" loading="lazy"><div>' + item.name + '</div>';
+        el.onclick = function(){
+          $("fModel").value = item.id;
+          renderFenceModelCards();
+          recalc(true);
+        };
+        box.appendChild(el);
+      })(fenceModels[i]);
+    }
+  }
+
+  function renderRoofModelCards(){
+    var box = $("rModelCards");
+    box.innerHTML = "";
+    for (var i=0;i<roofModels.length;i++){
+      (function(item){
+        var el = document.createElement("div");
+        el.className = "ts-model" + ($("rModel").value === item.id ? " ts-selected" : "");
+        el.innerHTML = '<img src="' + item.img + '" alt="' + item.name + '" loading="lazy"><div>' + item.name + '</div>';
+        el.onclick = function(){
+          $("rModel").value = item.id;
+          var model = getRoofModel();
+          var available = Object.keys(model.colors);
+          if (available.indexOf($("rColor").value) === -1) $("rColor").value = available[0];
+          renderRoofModelCards();
+          renderRoofColors();
+          recalc(true);
+        };
+        box.appendChild(el);
+      })(roofModels[i]);
+    }
+  }
+
+  function renderFenceColors(){
+    var box = $("fColors");
+    box.innerHTML = "";
+    for (var i=0;i<fenceColors.length;i++){
+      (function(item){
+        var el = document.createElement("button");
+        el.type = "button";
+        el.className = "ts-color" + ($("fColor").value === item.id ? " ts-selected" : "");
+        el.style.background = item.hex;
+        el.innerHTML = "<span>" + item.id + "</span>";
+        el.onclick = function(){
+          $("fColor").value = item.id;
+          renderFenceColors();
+          recalc(true);
+        };
+        box.appendChild(el);
+      })(fenceColors[i]);
+    }
+  }
+
+  function renderRoofColors(){
+    var model = getRoofModel();
+    var box = $("rColors");
+    box.innerHTML = "";
+
+    if (!model.colors[$("rColor").value]){
+      var keys = Object.keys(model.colors);
+      if (keys.length) $("rColor").value = keys[0];
+    }
+
+    for (var i=0;i<roofColors.length;i++){
+      (function(item){
+        if (!model.colors[item.id]) return;
+        var el = document.createElement("button");
+        el.type = "button";
+        el.className = "ts-color" + ($("rColor").value === item.id ? " ts-selected" : "");
+        el.style.background = item.hex;
+        el.innerHTML = "<span>" + item.id + "</span>";
+        el.onclick = function(){
+          $("rColor").value = item.id;
+          renderRoofColors();
+          recalc(true);
+        };
+        box.appendChild(el);
+      })(roofColors[i]);
+    }
+  }
+
+  function syncFenceOptionPills(){
+    var btns = $("fOptionPills").querySelectorAll(".ts-pill");
+    for (var i=0;i<btns.length;i++){
+      var key = btns[i].getAttribute("data-key");
+      if (state.fence[key]) btns[i].classList.add("ts-selected");
+      else btns[i].classList.remove("ts-selected");
+    }
+    $("fFoundationWrap").style.display = state.fence.foundation ? "block" : "none";
+  }
+
+  function syncRoofTypePills(){
+    var btns = $("rTypePills").querySelectorAll(".ts-pill");
+    for (var i=0;i<btns.length;i++){
+      if (btns[i].getAttribute("data-type") === state.roof.type) btns[i].classList.add("ts-selected");
+      else btns[i].classList.remove("ts-selected");
+    }
+  }
+
+  function syncRoofOptionPills(){
+    var btns = $("rOptionPills").querySelectorAll(".ts-pill");
+    for (var i=0;i<btns.length;i++){
+      var key = btns[i].getAttribute("data-key");
+      if (state.roof[key]) btns[i].classList.add("ts-selected");
+      else btns[i].classList.remove("ts-selected");
+    }
+  }
+
+  function bindPills(){
+    var fBtns = $("fOptionPills").querySelectorAll(".ts-pill");
+    for (var i=0;i<fBtns.length;i++){
+      fBtns[i].onclick = function(){
+        var key = this.getAttribute("data-key");
+        state.fence[key] = !state.fence[key];
+        syncFenceOptionPills();
+        recalc(true);
+      };
+    }
+
+    var rTypeBtns = $("rTypePills").querySelectorAll(".ts-pill");
+    for (var j=0;j<rTypeBtns.length;j++){
+      rTypeBtns[j].onclick = function(){
+        state.roof.type = this.getAttribute("data-type");
+        syncRoofTypePills();
+        recalc(true);
+      };
+    }
+
+    var rOptBtns = $("rOptionPills").querySelectorAll(".ts-pill");
+    for (var k=0;k<rOptBtns.length;k++){
+      rOptBtns[k].onclick = function(){
+        var key = this.getAttribute("data-key");
+        state.roof[key] = !state.roof[key];
+        if (key === "turnkey" && state.roof.turnkey) state.roof.accessories = false;
+        if (key === "accessories" && state.roof.accessories) state.roof.turnkey = false;
+        syncRoofOptionPills();
+        recalc(true);
+      };
+    }
+  }
+
+  function switchTab(tab){
+    state.tab = tab;
+    if (tab === "fence"){
+      $("tsTabFence").classList.add("ts-active");
+      $("tsTabRoof").classList.remove("ts-active");
+      $("tsFencePanel").classList.add("ts-active");
+      $("tsRoofPanel").classList.remove("ts-active");
+    } else {
+      $("tsTabRoof").classList.add("ts-active");
+      $("tsTabFence").classList.remove("ts-active");
+      $("tsRoofPanel").classList.add("ts-active");
+      $("tsFencePanel").classList.remove("ts-active");
+    }
+    clearErrors();
+    recalc(false);
+  }
+
+  function roofMath(){
+    var length = num($("rLength").value);
+    var width = num($("rWidth").value);
+    var slopePercent = num($("rSlope").value);
+    var eaveCm = num($("rEave").value);
+
+    var eaveM = eaveCm / 100;
+    var adjLength = length + (eaveM * 2);
+    var adjWidth = width + (eaveM * 2);
+    var slopeFactor = Math.sqrt(1 + Math.pow(slopePercent / 100, 2));
+
+    var longSide = Math.max(adjLength, adjWidth);
+    var shortSide = Math.min(adjLength, adjWidth);
+    var halfSpan = shortSide / 2;
+
+    var oneSlopeArea2 = longSide * halfSpan * slopeFactor;
+    var totalArea2 = oneSlopeArea2 * 2;
+
+    var ridgeLength = Math.max(longSide - shortSide, 0);
+    var trapezoidOne = ((ridgeLength + longSide) / 2) * halfSpan * slopeFactor;
+    var trapezoidsTotal = trapezoidOne * 2;
+    var triangleOne = (shortSide * halfSpan / 2) * slopeFactor;
+    var trianglesTotal = triangleOne * 2;
+    var totalArea4 = (trapezoidsTotal + trianglesTotal) * 1.08;
+
+    return {
+      length:length,
+      width:width,
+      slopePercent:slopePercent,
+      eaveCm:eaveCm,
+      type:state.roof.type,
+      totalArea: state.roof.type === "4ape" ? totalArea4 : totalArea2,
+      oneSlopeArea2: oneSlopeArea2
+    };
+  }
+
+  function calculateFence(){
+    var model = getFenceModel();
+    var color = getFenceColor();
+
+    var name = $("fClientName").value.trim();
+    var phone = $("fClientPhone").value.trim();
+    var city = $("fClientCity").value.trim();
+
+    var length = num($("fLength").value);
+    var height = num($("fHeight").value);
+    var panelWidth = num($("fPanelWidth").value);
+    var postSpacing = num($("fPostSpacing").value);
+
+    var foundationLength = num($("fFoundationLength").value);
+    var foundationWidth = num($("fFoundationWidth").value);
+    var foundationHeight = num($("fFoundationHeight").value);
+    var foundationPrice = num($("fFoundationPrice").value);
+    var comment = $("fComment").value.trim();
+
+    var area = length * height;
+    var panels = panelWidth > 0 ? ceilInt(length / panelWidth) : 0;
+    var posts = postSpacing > 0 ? ceilInt(length / postSpacing) + 1 : 0;
+    var panelCost = area * model.price;
+    var postsCost = posts * 180;
+    var fittingCost = panels * 35;
+
+    var foundationVolume = 0;
+    var foundationCost = 0;
+    if (state.fence.foundation){
+      foundationVolume = foundationLength * foundationWidth * foundationHeight;
+      foundationCost = foundationVolume * foundationPrice;
+    }
+
+    var deliveryCost = state.fence.delivery ? 900 : 0;
+    var oldRemovalCost = state.fence.oldremoval ? length * 80 : 0;
+    var turnkeyCost = state.fence.turnkey ? area * 190 : 0;
+    var total = panelCost + postsCost + fittingCost + foundationCost + deliveryCost + oldRemovalCost + turnkeyCost;
+
+    var options = [];
+    if (state.fence.foundation) options.push("Fundație");
+    if (state.fence.turnkey) options.push("La cheie");
+    if (state.fence.delivery) options.push("Livrare");
+    if (state.fence.oldremoval) options.push("Demontare gard vechi");
+
+    $("sImage").src = model.img;
+    $("sModel").textContent = model.name;
+    $("sSize").textContent = length + " × " + height + " m";
+    $("sColorName").textContent = color.name;
+    $("sDot").style.background = color.hex;
+    $("sPrice").textContent = money(total);
+    $("sArea").textContent = area.toFixed(2) + " m²";
+    $("sPackage").textContent = options.length ? options.join(", ") : "Standard";
+    $("sSpecTitle").textContent = model.name;
+    $("sSpecText").textContent = model.desc;
+    $("sDescription").textContent = "Calcul estimativ pentru " + model.name + ".";
+    $("sExample").style.display = "none";
+
+    lastMessage = [
+      "Salut! Doresc ofertă pentru gard.",
+      "",
+      "Date client:",
+      "Nume: " + (name || "-"),
+      "Telefon: " + (phone || "-"),
+      "Localitate: " + (city || "-"),
+      "",
+      "Detalii produs:",
+      "Model: " + model.name,
+      "Culoare: " + color.name,
+      "Lungime: " + length + " m",
+      "Înălțime: " + height + " m",
+      "Lățime panou: " + panelWidth + " m",
+      "Distanță stâlpi: " + postSpacing + " m",
+      "Suprafață: " + area.toFixed(2) + " m²",
+      "Opțiuni: " + (options.length ? options.join(", ") : "-"),
+      state.fence.foundation ? "Volum fundație: " + foundationVolume.toFixed(2) + " m³" : "",
+      comment ? "Comentariu client: " + comment : "",
+      "",
+      "Total estimativ: " + money(total)
+    ].filter(Boolean).join("\n");
+
+    $("copyMessage").value = lastMessage;
+  }
+
+  function calculateRoof(){
+    var model = getRoofModel();
+    var color = getRoofColor();
+    var d = roofMath();
+    var colorData = model.colors[color.id] ? model.colors[color.id] : null;
+
+    var name = $("rClientName").value.trim();
+    var phone = $("rClientPhone").value.trim();
+    var city = $("rClientCity").value.trim();
+    var comment = $("rComment").value.trim();
+
+    var baseCost = d.totalArea * ROOF_TILE_PRICE;
+    var accessoriesCost = state.roof.accessories ? baseCost * ROOF_ACCESSORIES_FACTOR : 0;
+    var turnkeyCost = state.roof.turnkey ? d.totalArea * ROOF_TURNKEY_PRICE : 0;
+    var total = state.roof.turnkey ? turnkeyCost : (baseCost + accessoriesCost);
+
+    var typeLabel = d.type === "4ape" ? "4 ape" : "2 ape";
+    var options = [typeLabel];
+    if (state.roof.accessories) options.push("Accesorii incluse");
+    if (state.roof.turnkey) options.push("Acoperiș la cheie");
+
+    $("sImage").src = roofImageFor(model, color.id);
+    $("sModel").textContent = model.name;
+    $("sSize").textContent = d.width + " × " + d.length + " m";
+    $("sColorName").textContent = (colorData ? colorData.name : color.name) + " • " + typeLabel;
+    $("sDot").style.background = color.hex;
+    $("sPrice").textContent = money(total);
+    $("sArea").textContent = d.totalArea.toFixed(2) + " m²";
+    $("sPackage").textContent = options.join(", ");
+    $("sSpecTitle").textContent = model.name;
+    $("sSpecText").textContent = model.shortDescription;
+    $("sDescription").textContent = "Casă " + d.width + " × " + d.length + " m, " + typeLabel + ", pantă " + d.slopePercent + "% → " + d.totalArea.toFixed(2) + " m².";
+
+    var ex = "Casă " + d.width + " × " + d.length + " m, " + typeLabel + ", pantă " + d.slopePercent + "%";
+    if (d.eaveCm > 0) ex += ", streașină " + d.eaveCm + " cm";
+    ex += " → suprafață estimativă acoperiș: <strong>" + d.totalArea.toFixed(2) + " m²</strong>.";
+    if (d.type === "2ape") ex += " O apă ≈ " + d.oneSlopeArea2.toFixed(2) + " m².";
+    else ex += " La 4 ape, suprafața este mai mare deoarece include două trapeze, două triunghiuri și corecție pentru muchii.";
+    ex += " Calculul este orientativ și nu include pierderile din tăieri și suprapuneri.";
+    $("sExample").innerHTML = ex;
+    $("sExample").style.display = "block";
+
+    lastMessage = [
+      "Salut! Doresc ofertă pentru acoperiș.",
+      "",
+      "Date client:",
+      "Nume: " + (name || "-"),
+      "Telefon: " + (phone || "-"),
+      "Localitate: " + (city || "-"),
+      "",
+      "Detalii produs:",
+      "Model: " + model.name,
+      "Culoare: " + (colorData ? colorData.name : color.name),
+      "Tip acoperiș: " + typeLabel,
+      "Descriere: " + model.shortDescription,
+      "Lungime casă: " + d.length + " m",
+      "Lățime casă: " + d.width + " m",
+      "Pantă: " + d.slopePercent + "%",
+      "Streașină: " + d.eaveCm + " cm",
+      "Suprafață estimativă acoperiș: " + d.totalArea.toFixed(2) + " m²",
+      "Preț țiglă metalică: 135 lei/m²",
+      state.roof.accessories ? "Accesorii: +35%" : "",
+      state.roof.turnkey ? "Preț la cheie: 1350 lei/m²" : "",
+      "Opțiuni: " + options.join(", "),
+      comment ? "Descriere client: " + comment : "",
+      "",
+      "Total estimativ: " + money(total)
+    ].filter(Boolean).join("\n");
+
+    $("copyMessage").value = lastMessage;
+  }
+
+  function recalc(showNoticeFlag){
+    try{
+      if (state.tab === "roof") calculateRoof();
+      else calculateFence();
+      if (showNoticeFlag) showRecalc();
+    }catch(err){
+      console.error(err);
+    }
+  }
+
+  function getExportData(){
+    if (state.tab === "roof"){
+      var model = getRoofModel();
+      var color = getRoofColor();
+      var d = roofMath();
+      var colorData = model.colors[color.id] ? model.colors[color.id] : null;
+
+      var baseCost = d.totalArea * ROOF_TILE_PRICE;
+      var accessoriesCost = state.roof.accessories ? baseCost * ROOF_ACCESSORIES_FACTOR : 0;
+      var turnkeyCost = state.roof.turnkey ? d.totalArea * ROOF_TURNKEY_PRICE : 0;
+      var total = state.roof.turnkey ? turnkeyCost : (baseCost + accessoriesCost);
+
+      var typeLabel = d.type === "4ape" ? "4 ape" : "2 ape";
+      var options = [typeLabel];
+      if (state.roof.accessories) options.push("Accesorii incluse");
+      if (state.roof.turnkey) options.push("Acoperiș la cheie");
+
+      return {
+        type:"Acoperiș",
+        model:model.name,
+        colorName:colorData ? colorData.name : color.name,
+        colorHex:color.hex,
+        image:roofImageFor(model, color.id),
+        area:d.totalArea.toFixed(2) + " m²",
+        description:model.shortDescription,
+        package:options.join(", "),
+        total:money(total),
+        rows:[
+          ["Dimensiuni", d.width + " × " + d.length + " m"],
+          ["Pantă", d.slopePercent + "%"],
+          ["Suprafață", d.totalArea.toFixed(2) + " m²"],
+          ["Opțiuni", options.join(", ")]
+        ],
+        clientName:$("rClientName").value.trim() || "-",
+        clientPhone:$("rClientPhone").value.trim() || "-",
+        clientCity:$("rClientCity").value.trim() || "-"
+      };
+    }
+
+    var fModel = getFenceModel();
+    var fColor = getFenceColor();
+    var length = num($("fLength").value);
+    var height = num($("fHeight").value);
+    var area = length * height;
+    var foundationCost = state.fence.foundation ? num($("fFoundationLength").value) * num($("fFoundationWidth").value) * num($("fFoundationHeight").value) * num($("fFoundationPrice").value) : 0;
+    var total =
+      area * fModel.price +
+      ((num($("fPostSpacing").value) > 0 ? ceilInt(length / num($("fPostSpacing").value)) + 1 : 0) * 180) +
+      ((num($("fPanelWidth").value) > 0 ? ceilInt(length / num($("fPanelWidth").value)) : 0) * 35) +
+      foundationCost +
+      (state.fence.delivery ? 900 : 0) +
+      (state.fence.oldremoval ? length * 80 : 0) +
+      (state.fence.turnkey ? area * 190 : 0);
+
+    var fOptions = [];
+    if (state.fence.foundation) fOptions.push("Fundație");
+    if (state.fence.turnkey) fOptions.push("La cheie");
+    if (state.fence.delivery) fOptions.push("Livrare");
+    if (state.fence.oldremoval) fOptions.push("Demontare gard vechi");
+
+    return {
+      type:"Gard",
+      model:fModel.name,
+      colorName:fColor.name,
+      colorHex:fColor.hex,
+      image:fModel.img,
+      area:area.toFixed(2) + " m²",
+      description:fModel.desc,
+      package:fOptions.length ? fOptions.join(", ") : "Standard",
+      total:money(total),
+      rows:[
+        ["Dimensiuni", length + " × " + height + " m"],
+        ["Suprafață", area.toFixed(2) + " m²"],
+        ["Opțiuni", fOptions.length ? fOptions.join(", ") : "Standard"],
+        ["Tip", "Gard metalic"]
+      ],
+      clientName:$("fClientName").value.trim() || "-",
+      clientPhone:$("fClientPhone").value.trim() || "-",
+      clientCity:$("fClientCity").value.trim() || "-"
+    };
+  }
+
+  function fillExportSheet(){
+    var d = getExportData();
+    $("exOfferNo").textContent = "TS-" + new Date().getFullYear() + "-" + String(Date.now()).slice(-5);
+    $("exDate").textContent = new Date().toLocaleDateString("ro-RO");
+    $("exType").textContent = d.type;
+    $("exClientName").textContent = d.clientName;
+    $("exClientPhone").textContent = d.clientPhone;
+    $("exClientCity").textContent = d.clientCity;
+    $("exTotal").textContent = d.total;
+    $("exModel").textContent = d.model;
+    $("exArea").textContent = d.area;
+    $("exPackage").textContent = d.package;
+    $("exDesc").textContent = d.description;
+    $("exImage").src = d.image || "";
+    $("exColor").textContent = d.colorName;
+    $("exDot").style.background = d.colorHex || "#444";
+
+    var tbody = $("exDetails");
+    tbody.innerHTML = "";
+    for (var i=0;i<d.rows.length;i++){
+      var tr = document.createElement("tr");
+      tr.innerHTML = '<td style="padding:12px;border-top:1px solid #eef2f7;' + (i % 2 ? 'background:#fafafa;' : '') + '">' + d.rows[i][0] + '</td><td style="padding:12px;border-top:1px solid #eef2f7;font-weight:700;' + (i % 2 ? 'background:#fafafa;' : '') + '">' + d.rows[i][1] + '</td>';
+      tbody.appendChild(tr);
+    }
+  }
+
+  function waitImages(container){
+    var imgs = Array.prototype.slice.call(container.querySelectorAll("img")).filter(function(img){ return !!img.src; });
+    return Promise.all(imgs.map(function(img){
+      if (img.complete) return Promise.resolve();
+      return new Promise(function(resolve){
+        img.onload = resolve;
+        img.onerror = resolve;
+      });
+    }));
+  }
+
+  function safePrepareExport(){
+    fillExportSheet();
+    return waitImages($("exportSheet")).then(function(){
+      return true;
+    }).catch(function(){
+      $("exImage").src = "";
+      return true;
+    });
+  }
+
+  function exportImage(){
+    if (!validateClientFields(state.tab)) return;
+    safePrepareExport().then(function(){
+      html2canvas($("exportSheet"), {scale:2, useCORS:true, backgroundColor:"#ffffff", allowTaint:true}).then(function(canvas){
+        var link = document.createElement("a");
+        link.download = state.tab === "roof" ? "oferta-acoperis.png" : "oferta-gard.png";
+        link.href = canvas.toDataURL("image/png", 1.0);
+        link.click();
+      }).catch(function(){
+        alert("Nu s-a putut genera imaginea. Verifică dacă imaginile externe permit încărcarea.");
+      });
+    });
+  }
+
+  function exportPdf(){
+    if (!validateClientFields(state.tab)) return;
+    safePrepareExport().then(function(){
+      html2canvas($("exportSheet"), {scale:2, useCORS:true, backgroundColor:"#ffffff", allowTaint:true}).then(function(canvas){
+        var imgData = canvas.toDataURL("image/png", 1.0);
+        var jsPDF = window.jspdf.jsPDF;
+        var pdf = new jsPDF("p", "mm", "a4");
+        var pageWidth = 210;
+        var pageHeight = 297;
+        var margin = 10;
+        var usableWidth = pageWidth - margin * 2;
+        var usableHeight = pageHeight - margin * 2;
+        var imgHeight = (canvas.height * usableWidth) / canvas.width;
+
+        if (imgHeight <= usableHeight) {
+          pdf.addImage(imgData, "PNG", margin, margin, usableWidth, imgHeight);
+        } else {
+          var heightLeft = imgHeight;
+          var position = margin;
+          pdf.addImage(imgData, "PNG", margin, position, usableWidth, imgHeight);
+          heightLeft -= usableHeight;
+          while (heightLeft > 0) {
+            position = heightLeft - imgHeight + margin;
+            pdf.addPage();
+            pdf.addImage(imgData, "PNG", margin, position, usableWidth, imgHeight);
+            heightLeft -= usableHeight;
+          }
+        }
+
+        pdf.save(state.tab === "roof" ? "oferta-acoperis.pdf" : "oferta-gard.pdf");
+      }).catch(function(){
+        alert("Nu s-a putut genera PDF-ul.");
+      });
+    });
+  }
+
+  function printSheet(){
+    if (!validateClientFields(state.tab)) return;
+    safePrepareExport().then(function(){
+      var html = $("exportSheet").outerHTML;
+      var w = window.open("", "_blank");
+      if (!w){
+        alert("Browserul a blocat fereastra de print.");
+        return;
+      }
+      w.document.write('<html><head><title>Ofertă TotulShop</title><style>@page{size:A4;margin:10mm}body{margin:0;background:#fff}</style></head><body>' + html + '</body></html>');
+      w.document.close();
+      setTimeout(function(){
+        w.focus();
+        w.print();
+      }, 700);
+    });
+  }
+
+  function openWhatsApp(){
+    if (!validateClientFields(state.tab)) return;
+    if (!lastMessage) recalc(false);
+    window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(lastMessage), "_blank");
+  }
+
+  function openMessenger(){
+    if (!validateClientFields(state.tab)) return;
+    if (!lastMessage) recalc(false);
+
+    function go(){
+      window.open(MESSENGER_LINK, "_blank");
+    }
+
+    if (navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(lastMessage).then(function(){
+        alert("Textul a fost copiat. În Messenger doar lipești mesajul.");
+        go();
+      }).catch(function(){
+        alert("Copiază manual textul din câmpul de mai jos pentru Messenger.");
+        go();
+      });
+    } else {
+      try{
+        $("copyMessage").removeAttribute("readonly");
+        $("copyMessage").focus();
+        $("copyMessage").select();
+        document.execCommand("copy");
+        $("copyMessage").setAttribute("readonly", "readonly");
+        alert("Textul a fost copiat. În Messenger doar lipești mesajul.");
+      }catch(e){
+        alert("Copiază manual textul din câmpul de mai jos pentru Messenger.");
+      }
+      go();
+    }
+  }
+
+  function bindInputs(){
+    var fields = document.querySelectorAll(".calc-field");
+    for (var i=0;i<fields.length;i++){
+      fields[i].addEventListener("input", function(){
+        this.classList.remove("ts-error");
+        recalc(true);
+      });
+      fields[i].addEventListener("change", function(){
+        this.classList.remove("ts-error");
+        recalc(true);
+      });
+    }
+
+    $("tsTabFence").onclick = function(e){
+      e.preventDefault();
+      switchTab("fence");
+    };
+    $("tsTabRoof").onclick = function(e){
+      e.preventDefault();
+      switchTab("roof");
+    };
+
+    $("btnWa").onclick = function(e){ e.preventDefault(); openWhatsApp(); };
+    $("btnMs").onclick = function(e){ e.preventDefault(); openMessenger(); };
+    $("btnImg").onclick = function(e){ e.preventDefault(); exportImage(); };
+    $("btnPdf").onclick = function(e){ e.preventDefault(); exportPdf(); };
+    $("btnPrint").onclick = function(e){ e.preventDefault(); printSheet(); };
+  }
+
+  function init(){
+    renderFenceModelCards();
+    renderRoofModelCards();
+    renderFenceColors();
+    renderRoofColors();
+    bindPills();
+    syncFenceOptionPills();
+    syncRoofTypePills();
+    syncRoofOptionPills();
+    bindInputs();
+    switchTab("fence");
+  }
+
+  init();
+})();
+  </script>
